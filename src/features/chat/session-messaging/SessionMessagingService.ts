@@ -89,6 +89,19 @@ export class SessionMessagingService {
     });
   }
 
+  /** An outside client's new session on the new-tab default, started with the user's own prompt; resolves its id. */
+  startAsUser(text: string): Promise<string> {
+    if (typeof text !== 'string' || !text.trim()) return Promise.reject(new Error('"text" is required'));
+    return this.track(this.shutdown.signal, async signal => {
+      const host = this.deps.getHost();
+      const choice = resolveNewSessionChoice({ text }, host.getCommittedSettings());
+      const created = await host.createConversation({ providerId: choice.providerId, selectedModel: choice.model });
+      throwIfAborted(signal, 'Session tool call was cancelled');
+      await this.sendAsUser(created.id, { text });
+      return created.id;
+    });
+  }
+
   /** The last finished turn's final reply as Markdown; empty when none has finished. */
   readLastReply(sessionId: string): Promise<string> {
     return this.track(this.shutdown.signal, async signal => {

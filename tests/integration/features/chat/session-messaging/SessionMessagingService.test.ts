@@ -628,6 +628,26 @@ describe('outside-client API', () => {
     expect(await api.read('recipient')).toBe('Both look fine.');
   });
 
+  it('starts a new session with the user\'s own prompt on the new-tab default', async () => {
+    const h = setup();
+    const seed = structuredClone(h.host.settings.lastSelectedChatModel);
+    await expect(h.service.startAsUser(' ')).rejects.toThrow('"text" is required');
+    expect(h.host.createConversation).not.toHaveBeenCalled();
+    expect(await h.service.startAsUser('Process scratch')).toBe('created');
+    expect(h.host.createConversation).toHaveBeenCalledWith({ providerId: 'claude', selectedModel: 'claude-code/claude-sonnet-4-5' });
+    expect(h.host.settings.lastSelectedChatModel).toEqual(seed);
+    await waitFor(() => expect(h.backend.sessions[0]?.requests).toHaveLength(1));
+    expect(requestText(h.backend.latest.requests[0])).toBe('Process scratch');
+    h.backend.latest.complete();
+    await h.pool.get('created')!.turns.drain();
+    const prompt = await waitFor(() => {
+      const saved = h.saves.flatMap(patch => patch.messages ?? []).find(message => message.role === 'user');
+      expect(saved).toBeDefined();
+      return saved!;
+    });
+    expect(prompt.sessionMessage).toBeUndefined();
+  });
+
   it('stops a running session through send without text, and requires text otherwise', async () => {
     const h = setup();
     const api = createClaudianAPI(h.service);

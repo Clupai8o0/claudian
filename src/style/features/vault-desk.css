@@ -1,0 +1,85 @@
+/* Vault desk */
+.claudian-vault-desk {
+  padding: 8px 12px;
+  overflow-y: auto;
+}
+
+.claudian-vault-desk-section + .claudian-vault-desk-section {
+  margin-top: 16px;
+}
+
+.claudian-vault-desk-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.claudian-vault-desk-header h4 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.claudian-vault-desk-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 6px;
+}
+
+.claudian-vault-desk-link {
+  padding: 2px 6px;
+  font-size: var(--font-ui-smaller);
+}
+
+.claudian-vault-desk-empty {
+  margin: 0 0 8px;
+  font-size: var(--font-ui-small);
+  color: var(--text-muted);
+}
+
+.claudian-vault-desk-sessions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.claudian-vault-desk-session {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.claudian-vault-desk-session-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.claudian-vault-desk-session-name {
+  flex: 1;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.claudian-vault-desk-status {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.claudian-vault-desk-status.is-busy {
+  color: var(--text-accent);
+}
+
+.claudian-vault-desk-session-meta,
+.claudian-vault-desk-session-note {
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.claudian-vault-desk-session-note {
+  margin-top: 2px;
+  color: var(--text-normal);
+}

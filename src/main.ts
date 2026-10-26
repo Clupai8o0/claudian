@@ -53,6 +53,7 @@ import { ZenModeController } from './features/chat/zen/ZenModeController';
 import { createInlineEditCommand } from './features/inline-edit/inlineEditCommand';
 import { InlineEditSessionOwner } from './features/inline-edit/InlineEditSessionOwner';
 import { ClaudianSettingTab } from './features/settings/ClaudianSettings';
+import { VaultDeskView, VIEW_TYPE_VAULT_DESK } from './features/vault-desk/VaultDeskView';
 import { getBuiltInProviderDefaultConfigs } from './providers/defaultProviderConfigs';
 
 export default class ClaudianPlugin extends Plugin {
@@ -127,6 +128,7 @@ export default class ClaudianPlugin extends Plugin {
       this.addRibbonIcon('bot', 'Open Claudian', () => {
         void this.views.activateView();
       });
+      this.registerVaultDesk();
 
       this.addCommand({
         id: 'open-view',
@@ -181,6 +183,32 @@ export default class ClaudianPlugin extends Plugin {
     } finally {
       StartupProfiler.finishOnload();
     }
+  }
+
+  /** Vault desk: note-defined buttons that start chats, and the live agent sessions on this machine. */
+  private registerVaultDesk(): void {
+    this.registerView(VIEW_TYPE_VAULT_DESK, leaf => new VaultDeskView(leaf, {
+      startSession: async prompt => {
+        const sessionId = await this.sessionMessaging.startAsUser(prompt);
+        await this.views.activateView();
+        await this.views.getView()?.getTabManager()?.openConversation(sessionId, { preferNewTab: true, activate: true });
+      },
+      draftMessage: async sessionName => {
+        await this.views.activateView();
+        const view = this.views.getView();
+        view?.appendToActiveInput(`Use SendMessage to send this to the session named "${sessionName}": `);
+        view?.focusActiveInput();
+      },
+    }));
+    const openDesk = async (): Promise<void> => {
+      const { workspace } = this.app;
+      const leaf = workspace.getLeavesOfType(VIEW_TYPE_VAULT_DESK)[0] ?? workspace.getRightLeaf(true);
+      if (!leaf) return;
+      if (leaf.view.getViewType() !== VIEW_TYPE_VAULT_DESK) await leaf.setViewState({ type: VIEW_TYPE_VAULT_DESK, active: true });
+      await workspace.revealLeaf(leaf);
+    };
+    this.addRibbonIcon('layout-dashboard', 'Open vault desk', () => { void openDesk(); });
+    this.addCommand({ id: 'open-vault-desk', name: 'Open vault desk', callback: () => { void openDesk(); } });
   }
 
   onunload(): void {
