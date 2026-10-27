@@ -46,8 +46,11 @@
 }
 
 .claudian-vault-desk-session {
-  padding: 6px 0;
-  border-bottom: 1px solid var(--background-modifier-border);
+  padding: 4px 0;
+}
+
+.claudian-vault-desk-session + .claudian-vault-desk-session {
+  margin-top: 10px;
 }
 
 .claudian-vault-desk-session-top {
